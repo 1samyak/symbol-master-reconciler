@@ -1,27 +1,25 @@
-# symbol-master-reconciler
+# Symbol Master Reconciler
 
-Compare symbol master snapshots by validated ISIN and identify venue-symbol conflicts.
-
-## Why use it
-
-Use one left and one right list of venue, symbol, ISIN records. ISIN is checked for its 12-character structure and check digit; format validity is not proof of assignment. Alias joins are based on ISIN, with source records retained. A venue-symbol key associated with multiple ISINs is flagged rather than silently resolved. See ISO 6166 overview https://www.iso.org/standard/78502.html. Ticker history and corporate actions need independently verified effective dates.
-
-## Run
-
-Python 3.11+; no dependencies or network access. Clone this repository, then run:
+Tickers can change without the financial instrument changing. If two vendor symbol masters disagree, reconciling by a validated ISIN is usually a better starting point than joining ticker text.
 
 ```bash
 python symbol_master_reconciler.py example.json
-python -m unittest discover -v
 ```
 
-Input is a JSON object with the fields in `example.json`. Use `-` for stdin.
-Results are JSON; decimal monetary results are emitted as exact decimal strings.
-Exit status: 0 no findings, 1 audit findings (inspect the `issues` array), 2 invalid input.
-Import `audit(data)` for the same functionality as the CLI.
+The sample has `XNAS / ABC` in the left snapshot and `XNAS / ABC.NEW` in the right, both with ISIN `US0378331005`. The result retains both aliases and marks the ISIN as `both`.
 
-Synthetic input only; use authorized sources and verify conventions against the vendor or issuer.
-This tool does not supply market data, make trades, or provide investment advice. No warranty.
+### What the report tells you
 
-## License
-MIT.
+- `both`, `left_only`, and `right_only` describe membership across the two snapshots.
+- A venue-symbol associated with more than one ISIN is reported as `alias_conflict`, not resolved arbitrarily.
+- Invalid ISIN structure or check digits are reported separately.
+
+Pass two arrays called `left` and `right`; each row needs `venue`, `symbol` and `isin`. The [example JSON](example.json) demonstrates the input.
+
+The ISIN check follows the structure described by [ISO 6166](https://www.iso.org/standard/78502.html). A valid check digit doesn't prove an identifier is assigned to an instrument. Historical ticker reuse and effective-dated aliases require authoritative reference data outside this tool.
+
+Python 3.11+, standard library only. `audit(data)` is also available as a Python function. Use `-` to read JSON on stdin. Exit codes: 0 clean, 1 findings, 2 invalid input.
+
+Run `python -m unittest discover -v` for the tests.
+
+MIT license.
