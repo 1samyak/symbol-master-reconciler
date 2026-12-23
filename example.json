@@ -1,0 +1,16 @@
+{
+  "left": [
+    {
+      "symbol": "ABC",
+      "isin": "US0378331005",
+      "venue": "XNAS"
+    }
+  ],
+  "right": [
+    {
+      "symbol": "ABC.NEW",
+      "isin": "US0378331005",
+      "venue": "XNAS"
+    }
+  ]
+}
